@@ -53,3 +53,7 @@ evaluation:
     tree: b98c05f3a975dc675dd1cc318b6a4aa3a3cd5b217091e9cb62c56856c49cfe35
     svm: 7b907e081313c62e257406db575634b127346e11a8e9c06f2ec5a99d8e85c91c
     cnn: 98d25988bd7956f3cdbd46929b6e9ffadf2be2004ed74a7719a4699931faa981
+
+error_overlap:
+  prediction_sha256: 55c1dafb7d2a21ea3abb9eb4f7cf557d67873afe2967106ea950699acd242e03
+  expected_errors: {knn: 295, tree: 1131, svm: 163, cnn: 144}

@@ -88,3 +88,17 @@ Thumbs.db
 /results/figures/confusion_matrices_comparison.png
 /results/figures/*_confusion_normalized.png
 /results/figures/evaluation_galleries/
+
+# Local Phase 06 outputs
+/results/metrics/jaccard_similarity.csv
+/results/metrics/pairwise_error_overlap.csv
+/results/metrics/error_frequency.csv
+/results/metrics/exact_error_patterns.csv
+/results/metrics/unique_shared_errors.csv
+/results/metrics/error_overlap_metadata.json
+/results/predictions/test_error_masks.csv
+/results/figures/jaccard_heatmap.png
+/results/figures/shared_errors_distribution.png
+/results/figures/error_only_frequency.png
+/results/figures/unique_shared_errors.png
+/results/figures/error_intersections.png

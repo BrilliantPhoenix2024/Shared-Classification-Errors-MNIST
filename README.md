@@ -206,3 +206,41 @@ The verified Phase 05 prediction CSV SHA-256 is
 | Decision Tree | 88.69% | 0.885349 | 1,131 |
 | SVM | 98.37% | 0.983605 | 163 |
 | CNN | 98.56% | 0.985549 | 144 |
+
+## Phase 06 error overlap
+
+This phase compares the test sample IDs on which the four classifiers failed.
+The runner accepts only the pinned Phase 05 prediction CSV, verifies its
+checksum and error counts, and reads no images or model artifacts.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.error_analysis
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 05_error_overlap.executed.ipynb notebooks/05_error_overlap.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase06-$([guid]::NewGuid())"
+```
+
+Jaccard similarity is the intersection divided by the union. Two empty sets
+have similarity 1. Directional overlap divides the same intersection by the
+named classifier's error count, with NA for a zero denominator. Pairwise
+exclusive counts compare two models. A four-model unique error is an image
+that only that classifier misclassified.
+
+| Classifiers wrong | 0 | 1 | 2 | 3 | 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Images | 8,713 | 1,000 | 173 | 69 | 45 |
+
+At least one model failed on 1,287 images. At least three failed on 114. The
+five groups cover all 10,000 images and account for 1,733 individual model
+errors. KNN–SVM had the highest Jaccard similarity (0.3086). SVM and CNN had
+similar test accuracy, yet only 70 of their 237 combined error images were
+missed by both (Jaccard 0.2954). Overlap describes agreement on these errors.
+It cannot establish image ambiguity, label noise, or irreducibility.
+
+The outputs include the six pairwise comparisons and 4 × 4 matrix, frequency
+and unique/shared tables, all 16 exact patterns, and the per-sample binary
+error mask CSV. The UpSet-style figure shows the 15 failing patterns, with the
+all-correct pattern counted separately in its title. Metadata records input
+and output hashes and the consistency checks. Generated files stay local.
+Keep the per-sample masks with the restricted evaluation data and withhold them
+from the future blind reviewer.
