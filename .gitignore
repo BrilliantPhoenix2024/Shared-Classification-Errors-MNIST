@@ -65,3 +65,11 @@ Thumbs.db
 /results/metrics/classical_model_metadata.json
 /results/figures/classical_validation_comparison.png
 /results/figures/classical_training_time.png
+
+# Local Phase 04 outputs
+/results/metrics/cnn_*.csv
+/results/metrics/cnn_*.json
+/results/metrics/best_cnn_parameters.json
+/results/metrics/cnn_architecture.txt
+/results/figures/cnn_learning_curves.png
+/results/figures/cnn_hyperparameter_comparison.png

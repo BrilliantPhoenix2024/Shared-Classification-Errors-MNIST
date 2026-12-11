@@ -33,3 +33,12 @@ classical:
       - kernel: [rbf]
         C: [0.1, 1, 10]
         gamma: [scale, auto]
+
+cnn:
+  learning_rates: [0.0005, 0.001]
+  batch_sizes: [64, 128]
+  max_epochs: 20
+  patience: 3
+  intra_op_threads: 4
+  inter_op_threads: 1
+  validation_batch_size: 256

@@ -109,3 +109,48 @@ writes metadata with training sizes, elapsed times, versions, and hashes.
 Executing the notebook resumes the same workflow and produces the validation
 comparison and timing figures. The checkpoint, result files, figures, model
 binaries, and executed notebook are local generated files ignored by Git.
+
+## Phase 04 small LeNet-5-inspired CNN
+
+Run from the repository root with the pinned Phase 01 environment. The CNN
+uses the exact Phase 02 training and validation indices, and reads only the
+official training arrays. The central configuration specifies the four
+learning-rate and batch-size combinations, a 20-epoch cap, patience of three
+epochs, and CPU resource limits.
+
+```powershell
+.\.venv\Scripts\python.exe -u -m src.cnn_model
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name mnist-project
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=-1 --output 03_cnn_model.executed.ipynb notebooks/03_cnn_model.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase04-$([guid]::NewGuid())"
+```
+
+The runner resets Python, NumPy, and TensorFlow seeds before each candidate and
+the final refit, uses a seeded permutation per epoch, and enables TensorFlow's
+deterministic operations. The run uses the CPU and keeps oneDNN at its
+TensorFlow default. Floating-point results and timing can differ across CPU
+architectures, TensorFlow builds, or numerical settings.
+
+At each epoch, validation macro F1 ranks checkpoints first, then validation
+accuracy, then the earliest epoch. An improvement by the first two criteria
+resets patience. Across candidates, the same two metrics rank configurations,
+followed by lower learning rate and then smaller batch size. The runner reloads
+each best checkpoint to verify its validation scores. Training times sum
+calls to fit. Validation prediction times sum the timed per-epoch predictions
+and exclude the extra verification pass.
+
+Run one instance at a time in a fresh Python process or notebook kernel.
+Each completed candidate is checkpointed under `models/cnn_candidates/`, with
+its actual history and best model. On restart the runner reuses matching
+completed candidates after verifying their checkpoint hashes. A candidate
+interrupted before completion starts again at epoch one. The final model
+`models/small_cnn.keras` is refitted from fresh weights using all 60,000 training
+images and the selected number of epochs. A complete final artifact, history,
+and architecture summary with matching hashes are reused.
+
+The executed notebook displays candidate validation results, final
+training-only history, and both learning and comparison figures. Reports are
+written as `cnn_*` files in `results/metrics/` and `results/figures/`.
+The model files, outputs, and executed notebook are generated locally and
+ignored by Git.
