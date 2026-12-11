@@ -42,3 +42,39 @@ All configured paths resolve from the repository root. `configs/config.yaml` set
 | `reports/`, `references/` | Reporting and reference material |
 
 Keep credentials, downloaded datasets, fitted model binaries, virtual environments, and temporary files out of Git. The smoke tests check configuration, directories, and imports using no datasets.
+
+## Phase 02 dataset preparation
+
+Run from the repository root in the environment above. The first run downloads
+Keras' official checksum-verified archive to `data/raw/mnist.npz`. Later runs
+reuse the archive. Tests use synthetic inputs and can run offline.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name mnist-project
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 01_dataset_exploration.executed.ipynb notebooks/01_dataset_exploration.ipynb
+```
+
+If Windows denies access to pytest's temporary directory, add
+`--basetemp ".venv/pytest-phase02-$([guid]::NewGuid())"` to the pytest command.
+
+Open `notebooks/01_dataset_exploration.executed.ipynb` to review the tables,
+plots and checks. The notebook verifies the real archive, saves the split, and
+generates the following local artifacts.
+
+| Artifact | Contents |
+| --- | --- |
+| `data/processed/split_indices.npz` | `train_indices` and `validation_indices` into the official training arrays, and `test_indices` into the original official test arrays |
+| `results/metrics/dataset_summary.csv` | Split sizes, image dimensions, data types, and training-side pixel ranges and class counts |
+| `results/figures/class_distribution.png` | Per-digit proportions for training and validation |
+| `results/figures/sample_digits.png` | One seeded training example per digit, annotated with its original index |
+
+All four future classifiers should read the same saved indices and index the
+original arrays from `src.data_loader.load_mnist`. Use
+`src.preprocessing.classical_features` for KNN, Decision Tree, and SVM, and
+`src.preprocessing.cnn_features` for the CNN. Both functions take raw uint8
+images and return float32 values in [0, 1]. Keep the indexed integer labels
+unchanged. The notebook confines its plots and distribution summaries to the
+training side. It checks the held-out split's shape, label integrity, and
+original ordering. The cache, split archive, executed notebook, and derived
+figures and CSV are ignored by Git.

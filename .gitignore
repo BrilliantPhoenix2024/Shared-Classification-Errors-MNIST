@@ -51,3 +51,9 @@ temp/
 *~
 .DS_Store
 Thumbs.db
+
+# Reproducible Phase 02 outputs
+/notebooks/*.executed.ipynb
+/results/metrics/dataset_summary.csv
+/results/figures/class_distribution.png
+/results/figures/sample_digits.png
