@@ -154,3 +154,55 @@ training-only history, and both learning and comparison figures. Reports are
 written as `cnn_*` files in `results/metrics/` and `results/figures/`.
 The model files, outputs, and executed notebook are generated locally and
 ignored by Git.
+
+## Phase 05 final held-out evaluation
+
+Run from the repository root with the pinned environment, the unchanged Phase
+02 split and archive, and all four Phase 03–04 model artifacts and training
+metadata. The evaluation config pins the approved split and model hashes.
+
+```powershell
+.\.venv\Scripts\python.exe -u -m src.evaluation
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name mnist-project
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 04_model_evaluation.executed.ipynb notebooks/04_model_evaluation.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase05-$([guid]::NewGuid())"
+```
+
+All models receive the 10,000 official test images in original test-index
+order. Timing uses one predict call per classical model and ordered CNN
+batches of 256 with argmax. Wall-clock time includes the initial CNN inference
+graph trace and excludes artifact loading and preprocessing. Timings are
+specific to the recorded CPU, runtime, and thread limits.
+
+`results/predictions/test_predictions.csv` is the frozen input for subsequent
+analysis. Preserve it together with `results/metrics/evaluation_metadata.json`.
+A rerun checks the model and split hashes, the frozen CSV hash, its schema and
+original labels, and independently recomputes metrics and confusion matrices.
+The notebook uses the same verification path and skips inference when both
+frozen files are present. Run only one evaluation process at a time. If either
+frozen file is missing or fails verification, restore the verified pair before
+continuing.
+
+The local outputs include the comparison CSV, per-class JSON, four error-index
+CSVs, raw and normalized confusion CSVs, and comparison and confusion figures.
+The tracked config and source notebook preserve the reproducibility protocol.
+Generated results and model binaries stay local under the existing Git policy.
+
+**Blind-review separation.** The prediction-labeled galleries are in
+`results/figures/evaluation_galleries/`, and the executed evaluation notebook
+also displays them. They use independent seeded samples from each model's
+errors. Keep those galleries, predictions, and the executed notebook away from
+the Phase 07 reviewer until their annotations are finalized. Prior exposure to
+a labeled example could influence its later review. The evaluation workflow
+does not identify shared hard examples or assign annotations.
+
+The verified Phase 05 prediction CSV SHA-256 is
+`55c1dafb7d2a21ea3abb9eb4f7cf557d67873afe2967106ea950699acd242e03`.
+
+| Classifier | Test accuracy | Test macro F1 | Test errors |
+| --- | ---: | ---: | ---: |
+| KNN | 97.05% | 0.970375 | 295 |
+| Decision Tree | 88.69% | 0.885349 | 1,131 |
+| SVM | 98.37% | 0.983605 | 163 |
+| CNN | 98.56% | 0.985549 | 144 |

@@ -42,3 +42,14 @@ cnn:
   intra_op_threads: 4
   inter_op_threads: 1
   validation_batch_size: 256
+
+evaluation:
+  classical_threads: 2
+  cnn_batch_size: 256
+  gallery_size: 12
+  split_sha256: aa292ee312eba6c6b7e66dff5a7f577f51e488d83ae50ad97c8b5461eb7588b3
+  model_sha256:
+    knn: 2753fa69eab02d78a38d9f64c55cf4a82ec708f4a004325f065d7cf29a9addba
+    tree: b98c05f3a975dc675dd1cc318b6a4aa3a3cd5b217091e9cb62c56856c49cfe35
+    svm: 7b907e081313c62e257406db575634b127346e11a8e9c06f2ec5a99d8e85c91c
+    cnn: 98d25988bd7956f3cdbd46929b6e9ffadf2be2004ed74a7719a4699931faa981

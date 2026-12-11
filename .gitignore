@@ -73,3 +73,18 @@ Thumbs.db
 /results/metrics/cnn_architecture.txt
 /results/figures/cnn_learning_curves.png
 /results/figures/cnn_hyperparameter_comparison.png
+
+# Local Phase 05 outputs
+/results/metrics/model_comparison.csv
+/results/metrics/classification_reports.json
+/results/metrics/evaluation_metadata.json
+/results/metrics/*_confusion_*.csv
+/results/predictions/test_predictions.csv
+/results/predictions/*_errors.csv
+/results/figures/accuracy_comparison.png
+/results/figures/macro_f1_comparison.png
+/results/figures/error_count_comparison.png
+/results/figures/prediction_time_comparison.png
+/results/figures/confusion_matrices_comparison.png
+/results/figures/*_confusion_normalized.png
+/results/figures/evaluation_galleries/
