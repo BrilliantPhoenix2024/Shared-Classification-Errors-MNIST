@@ -1,0 +1,17 @@
+random_seed: 42
+
+dataset:
+  name: MNIST
+  official_train_size: 60000
+  official_test_size: 10000
+  validation_size: 10000
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  models: models
+  metrics: results/metrics
+  predictions: results/predictions
+  figures: results/figures
+  annotations: results/annotations
+  reports: reports

@@ -1,0 +1,53 @@
+# Python environments, bytecode, and tool caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+service-account*.json
+
+# Datasets and model artifacts
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/models/*
+!/models/.gitkeep
+*.npz
+*.npy
+*.keras
+*.h5
+*.hdf5
+*.joblib
+*.pkl
+*.ckpt
+*.ckpt.*
+*.tflite
+*.onnx
+saved_model.pb
+
+# Temporary and OS files
+tmp/
+temp/
+*.tmp
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
