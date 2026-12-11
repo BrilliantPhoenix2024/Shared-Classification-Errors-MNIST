@@ -78,3 +78,34 @@ unchanged. The notebook confines its plots and distribution summaries to the
 training side. It checks the held-out split's shape, label integrity, and
 original ordering. The cache, split archive, executed notebook, and derived
 figures and CSV are ignored by Git.
+
+## Phase 03 classical classifiers
+
+Run the full sequential search from the repository root, using the Phase 02
+archive and split. Phase 03 reads only the archive's official training arrays.
+If the Phase 02 split file is missing, the shared splitter regenerates it.
+An existing split must match the Phase 02 algorithm exactly, including order.
+
+```powershell
+.\.venv\Scripts\python.exe -u -m src.classical_models
+.\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name mnist-project
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=-1 --output 02_classical_models.executed.ipynb notebooks/02_classical_models.ipynb
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase03-$([guid]::NewGuid())"
+```
+
+The configuration defines all 23 candidates and resource limits. Run one
+instance at a time. Follow progress in the console or inspect
+`results/metrics/hyperparameter_results.csv`, written atomically after each
+attempt. Rerunning skips completed candidates and retries failed candidates.
+A mismatched experiment identity requires archiving the prior checkpoint
+before starting another run. Timing measures the fit and validation prediction
+calls separately and can vary with available resources.
+
+Selection orders candidates by validation macro F1, then validation accuracy,
+then ascending parameter JSON with sorted keys. The runner writes selected
+validation rows and best parameters to `results/metrics/`, refits each winner
+on all official training examples, saves Joblib artifacts to `models/`, and
+writes metadata with training sizes, elapsed times, versions, and hashes.
+Executing the notebook resumes the same workflow and produces the validation
+comparison and timing figures. The checkpoint, result files, figures, model
+binaries, and executed notebook are local generated files ignored by Git.

@@ -57,3 +57,11 @@ Thumbs.db
 /results/metrics/dataset_summary.csv
 /results/figures/class_distribution.png
 /results/figures/sample_digits.png
+
+# Local Phase 03 outputs
+/results/metrics/hyperparameter_results.csv
+/results/metrics/classical_validation_results.csv
+/results/metrics/best_classical_parameters.json
+/results/metrics/classical_model_metadata.json
+/results/figures/classical_validation_comparison.png
+/results/figures/classical_training_time.png

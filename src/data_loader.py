@@ -1,6 +1,7 @@
 """Load and validate the official Keras MNIST archive in its original order."""
 
 from dataclasses import dataclass
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -42,24 +43,43 @@ def validate_split(images, labels, expected_size: int, name: str) -> None:
         raise ValueError(f"{name}: expected labels covering exactly digits 0 through 9")
 
 
-def load_mnist(config: dict) -> MNIST:
-    """Retrieve the official archive using Keras' checksum-verified local cache."""
-    from tensorflow.keras.utils import get_file
-
+def mnist_archive(config: dict) -> Path:
+    """Verify the cached archive or fetch it with Keras."""
     settings = config["dataset"]
     if settings["name"] != "MNIST":
         raise ValueError("This loader requires the MNIST dataset")
     raw_dir = PROJECT_ROOT / config["paths"]["raw_data"]
     raw_dir.mkdir(parents=True, exist_ok=True)
-    path = get_file(
+    cached = raw_dir / "mnist.npz"
+    if cached.is_file():
+        with cached.open("rb") as file:
+            if hashlib.file_digest(file, "sha256").hexdigest() == MNIST_SHA256:
+                return cached
+
+    from tensorflow.keras.utils import get_file
+
+    return Path(get_file(
         fname="mnist.npz",
         origin=MNIST_URL,
         file_hash=MNIST_SHA256,
         hash_algorithm="sha256",
         cache_dir=str(raw_dir),
         cache_subdir="",
-    )
-    with np.load(path, allow_pickle=False) as archive:
+    ))
+
+
+def load_mnist_training(config: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Decode and validate only the official training arrays."""
+    with np.load(mnist_archive(config), allow_pickle=False) as archive:
+        images, labels = archive["x_train"], archive["y_train"]
+    validate_split(images, labels, config["dataset"]["official_train_size"], "training")
+    return images, labels
+
+
+def load_mnist(config: dict) -> MNIST:
+    """Load both official splits without changing their order."""
+    settings = config["dataset"]
+    with np.load(mnist_archive(config), allow_pickle=False) as archive:
         dataset = MNIST(archive["x_train"], archive["y_train"], archive["x_test"], archive["y_test"])
     validate_split(dataset.train_images, dataset.train_labels, settings["official_train_size"], "training")
     validate_split(dataset.test_images, dataset.test_labels, settings["official_test_size"], "test")

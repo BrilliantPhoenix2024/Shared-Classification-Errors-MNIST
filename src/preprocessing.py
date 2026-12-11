@@ -13,7 +13,9 @@ def normalize_images(images: np.ndarray) -> np.ndarray:
     """Scale raw uint8 MNIST pixels to float32 in [0, 1]."""
     if images.ndim != 3 or images.shape[1:] != IMAGE_SHAPE or images.dtype != np.uint8:
         raise ValueError(f"Expected a batch of uint8 images of shape {IMAGE_SHAPE}")
-    return images.astype(np.float32) / np.float32(255)
+    normalized = images.astype(np.float32)
+    normalized /= np.float32(255)
+    return normalized
 
 
 def classical_features(images: np.ndarray) -> np.ndarray:
@@ -52,14 +54,36 @@ def make_split_indices(train_labels: np.ndarray, config: dict) -> tuple[np.ndarr
 
 def save_split_indices(dataset: MNIST, config: dict) -> Path:
     """Save original positions, including unshuffled official test positions."""
-    train, validation = make_split_indices(dataset.train_labels, config)
+    return _save_indices(dataset.train_labels, dataset.test_indices, config)
+
+
+def load_split_indices(labels: np.ndarray, config: dict) -> tuple[np.ndarray, np.ndarray, Path]:
+    """Reuse the Phase 02 file and confirm it is exactly reproducible."""
+    output = PROJECT_ROOT / config["paths"]["processed_data"] / "split_indices.npz"
+    expected_train, expected_validation = make_split_indices(labels, config)
+    test = np.arange(config["dataset"]["official_test_size"], dtype=np.int64)
+    if not output.exists():
+        _save_indices(labels, test, config)
+    with np.load(output, allow_pickle=False) as saved:
+        train = saved["train_indices"]
+        validation = saved["validation_indices"]
+        for observed, expected in (
+            (train, expected_train), (validation, expected_validation), (saved["test_indices"], test),
+        ):
+            if observed.dtype != expected.dtype or not np.array_equal(observed, expected):
+                raise ValueError(f"{output} does not match the reproducible Phase 02 split")
+    return train, validation, output
+
+
+def _save_indices(labels: np.ndarray, test: np.ndarray, config: dict) -> Path:
+    train, validation = make_split_indices(labels, config)
     output = PROJECT_ROOT / config["paths"]["processed_data"] / "split_indices.npz"
     output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=output.parent, suffix=".npz", delete=False) as file:
         temporary = Path(file.name)
     try:
         np.savez_compressed(
-            temporary, train_indices=train, validation_indices=validation, test_indices=dataset.test_indices
+            temporary, train_indices=train, validation_indices=validation, test_indices=test
         )
         temporary.replace(output)
     finally:

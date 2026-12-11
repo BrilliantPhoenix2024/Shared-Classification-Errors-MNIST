@@ -15,3 +15,21 @@ paths:
   figures: results/figures
   annotations: results/annotations
   reports: reports
+
+classical:
+  threads: 2
+  svm_cache_mb: 96
+  grid:
+    decision_tree:
+      - max_depth: [10, 20, 30, null]
+        criterion: [gini, entropy]
+    knn:
+      - n_neighbors: [3, 5, 7]
+        metric: [euclidean, manhattan]
+        weights: [uniform]
+    svm:
+      - kernel: [linear]
+        C: [0.1, 1, 10]
+      - kernel: [rbf]
+        C: [0.1, 1, 10]
+        gamma: [scale, auto]
