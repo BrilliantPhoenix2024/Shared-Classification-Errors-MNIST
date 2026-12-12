@@ -135,3 +135,16 @@ Thumbs.db
 /results/metrics/literature_evidence_table.csv
 /results/metrics/literature_overlap_assessment.json
 /results/metrics/literature_comparison_metadata.json
+
+# Local Phase 09 results
+/results/metrics/ambiguity_ceiling_primary.csv
+/results/metrics/ambiguity_ceiling_sensitivity.csv
+/results/metrics/ambiguity_scenario_comparison.csv
+/results/metrics/dataset_hard_example_frequencies.csv
+/results/metrics/ambiguity_analysis_summary.json
+/results/metrics/ambiguity_analysis_metadata.json
+/results/figures/shared_failure_ratio.png
+/results/figures/plausible_data_related_error_ratio.png
+/results/figures/ambiguity_and_probable_label_noise.png
+/results/figures/h4_vs_h3plus_sensitivity.png
+/results/figures/error_attribution_breakdown.png

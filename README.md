@@ -357,3 +357,44 @@ comparison CSV, evidence CSV, overlap assessment and metadata are local in
 `results/metrics/`. The report, bibliography and source notebook are the
 version-controlled deliverables. The complete reference PDF is not copied
 into the repository.
+
+## Phase 09 ambiguity-associated error analysis
+
+For classifier `m`, divide each count of reviewed images it misclassified
+by its own total test errors `|E_m|`. In H4, all four classifiers have the
+same numerators: 45 shared, 8 genuinely ambiguous, 2 probably mislabeled,
+and 10 in either category. In H3+, intersect each set with `E_m` before
+counting. H3+ includes images correctly classified by one model.
+An empty denominator is reported as NA.
+
+| Classifier | H4 shared | H4 combined | H3+ combined |
+| --- | ---: | ---: | ---: |
+| KNN | 15.25% | 3.39% | 10.17% |
+| Decision Tree | 3.98% | 0.88% | 2.56% |
+| SVM | 27.61% | 6.13% | 17.79% |
+| CNN | 31.25% | 6.94% | 12.50% |
+
+The primary scenarios count ambiguity, probable label error, and their
+union separately. Uncertain and unusual-but-readable judgments stay outside
+the combined numerator. The corresponding pooled H4 observations are 10
+of 10,000 official test images (0.10%). This is a frequency of identified
+cases within a failure-selected sample. The study does not identify a
+causal fraction, corrected accuracy, Bayes error, or theoretical ceiling.
+
+Phase 08 found that Fazekas et al. studied training-label interventions,
+with exact sample-level overlap unavailable. This project studies frozen
+test errors and single-reviewer judgments. All nine probable mislabels had
+medium or low initial confidence and six initially matched the recorded label.
+See the [literature comparison](reports/literature_comparison.md).
+
+```powershell
+.\.venv\Scripts\python.exe -m src.ambiguity_analysis
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 08_ambiguity_ceiling.executed.ipynb notebooks/08_ambiguity_ceiling.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase09-$([guid]::NewGuid())"
+```
+
+Local outputs include primary, sensitivity, scenario and dataset frequency
+CSVs, summary and integrity JSON, and five descriptive figures. The runner
+checks frozen prior artifacts and preserves original labels, annotations,
+predictions and model files. Keep the private annotation package local.
