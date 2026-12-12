@@ -244,3 +244,46 @@ all-correct pattern counted separately in its title. Metadata records input
 and output hashes and the consistency checks. Generated files stay local.
 Keep the per-sample masks with the restricted evaluation data and withhold them
 from the future blind reviewer.
+
+## Phase 07A hard examples and blind review
+
+The preparation verifies the pinned Phase 05 predictions, Phase 06 metadata
+and outputs, shared split, four model hashes, and official MNIST archive.
+It extracts 45 all-four failures and 69 exactly-three failures for one
+114-image review. The loopback server serves only pseudonymous review IDs
+and lossless original-pixel PNGs before Stage A is locked. No model is loaded
+or run.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.hard_examples
+.\.venv\Scripts\python.exe -m src.review_server
+```
+
+Open [the Stage A interface](http://127.0.0.1:8765/stage-a) in a browser on the
+same machine. Keep the server running during review. If the port is occupied,
+start with `--port 8766` and use the printed URL. The generated HTML files
+require this server. Follow [the review protocol](docs/blind_review_protocol.md)
+to save, resume, lock, finalize, and export. Keep the private
+`results/annotations/review_progress.json` with the workspace so the locked
+responses can be verified independently of the export.
+
+After genuine review has finished, validate a downloaded export without
+running any category analysis. Adjust the export path to its actual location.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from pathlib import Path; from src.hard_examples import import_annotations; r=Path('results/annotations'); s=import_annotations(Path('completed_annotations.json'), r/'review_id_mapping.csv', r/'review_progress.json'); print('Validated', len(s['stage_a']), 'completed reviews')"
+```
+
+The two hard-example ID lists and review-ID mapping are private. The blind
+template, generated HTML, review protocol, PNGs, and metadata live under
+`results/annotations/`. Generated preparation assets and work-in-progress
+responses are ignored. Subject to approval after genuine review, archive the
+finalized annotation CSV and its provenance metadata in
+`reports/reproducibility/annotations/`. Preserve actual responses and the prior
+exposure declaration. Review privacy and any notes before publication.
+
+```powershell
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 06_hard_examples.executed.ipynb notebooks/06_hard_examples.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase07a-$([guid]::NewGuid())"
+```

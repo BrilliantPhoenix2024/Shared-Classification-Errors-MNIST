@@ -57,3 +57,10 @@ evaluation:
 error_overlap:
   prediction_sha256: 55c1dafb7d2a21ea3abb9eb4f7cf557d67873afe2967106ea950699acd242e03
   expected_errors: {knn: 295, tree: 1131, svm: 163, cnn: 144}
+
+hard_examples:
+  expected_all_four: 45
+  expected_exactly_three: 69
+  archive_sha256: 731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1
+  overlap_metadata_sha256: 4d22583fd5db4564aa64f1e069ec7d34790b0a9c933f58ad25d383d5dede623c
+  review_port: 8765

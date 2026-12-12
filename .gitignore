@@ -102,3 +102,14 @@ Thumbs.db
 /results/figures/error_only_frequency.png
 /results/figures/unique_shared_errors.png
 /results/figures/error_intersections.png
+
+# Local Phase 07A preparation and in-progress human review
+/results/predictions/hard_examples_all_four.csv
+/results/predictions/hard_examples_at_least_three.csv
+/results/annotations/blind_images/
+/results/annotations/blind_review_template.csv
+/results/annotations/review_id_mapping.csv
+/results/annotations/review_protocol.md
+/results/annotations/review_stage_*.html
+/results/annotations/hard_example_metadata.json
+/results/annotations/review_progress.json
