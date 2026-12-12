@@ -129,3 +129,9 @@ Thumbs.db
 /results/figures/annotation_confidence_distribution.png
 /results/figures/annotation_category_by_digit.png
 /results/figures/annotated_hard_examples/
+
+# Local Phase 08 comparison artifacts
+/results/metrics/literature_comparison.csv
+/results/metrics/literature_evidence_table.csv
+/results/metrics/literature_overlap_assessment.json
+/results/metrics/literature_comparison_metadata.json

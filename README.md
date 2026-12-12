@@ -334,3 +334,26 @@ These findings describe one reviewer's subjective judgments on a
 model-failure-selected sample. Probable mislabels are unconfirmed, and the
 sample cannot estimate MNIST-wide label-noise prevalence or establish an
 irreducible error rate. No inter-rater agreement can be inferred.
+
+## Phase 08 literature comparison
+
+See [the source-audited report](reports/literature_comparison.md) and
+[the BibTeX citation](references/references.bib). The paper studies suspected
+training-label noise, while our H4 and H3+ reviews concern held-out test errors.
+The exact overlap is unavailable. The comparison verifies the prior aggregate
+outputs and keeps the private annotation package local.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.literature_comparison --pdf ../AMI_53_from125to137.pdf
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 07_literature_comparison.executed.ipynb notebooks/07_literature_comparison.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase08-$([guid]::NewGuid())"
+```
+
+The optional PDF flag checks the supplied copy by SHA-256. The script exports
+the manually audited claims and validates frozen project inputs. It does not
+fetch the paper or derive scholarly claims from PDF text. The generated
+comparison CSV, evidence CSV, overlap assessment and metadata are local in
+`results/metrics/`. The report, bibliography and source notebook are the
+version-controlled deliverables. The complete reference PDF is not copied
+into the repository.
