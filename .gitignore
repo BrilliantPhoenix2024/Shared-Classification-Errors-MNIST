@@ -148,3 +148,7 @@ Thumbs.db
 /results/figures/ambiguity_and_probable_label_noise.png
 /results/figures/h4_vs_h3plus_sensitivity.png
 /results/figures/error_attribution_breakdown.png
+
+# Private Phase 10 staging and submission
+/reports/reproducibility/
+/reports/delivery/
