@@ -287,3 +287,50 @@ exposure declaration. Review privacy and any notes before publication.
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase07a-$([guid]::NewGuid())"
 ```
+
+## Phase 07B finalized human review
+
+Keep the original `completed_annotations.json` in the repository root and
+retain the private Phase 07A progress record and mapping in
+`results/annotations/`. The analysis first checks the export checksum,
+locked responses, expected totals, mapping, and frozen experimental inputs.
+It reads the official images for the seeded galleries and runs no models.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.hard_example_analysis
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --ExecutePreprocessor.kernel_name=mnist-project --ExecutePreprocessor.timeout=300 --output 06_hard_examples.executed.ipynb notebooks/06_hard_examples.ipynb
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider --basetemp ".venv/pytest-phase07b-$([guid]::NewGuid())"
+```
+
+| Category | H4 (45) | Exactly three (69) | H3+ (114) |
+| --- | ---: | ---: | ---: |
+| Genuinely ambiguous | 8 | 15 | 23 |
+| Unusual but readable | 15 | 31 | 46 |
+| Probably mislabeled | 2 | 7 | 9 |
+| Uncertain | 20 | 16 | 36 |
+
+The reviewer declared no prior exposure to prediction-labeled examples.
+Initial interpretations agreed with the original label for 68 of 80 decidable
+responses. There were 34 undecidable responses. The nine probable mislabels
+had six medium-confidence and three low-confidence initial responses.
+Six matched the original label in Stage A, two differed, and one was
+undecidable. Those judgments are retained as recorded.
+There were no Stage A notes and two Stage B notes, so the recorded reasoning
+is sparse. The uncertain category includes ordinary readable images.
+
+The private joined CSV preserves original labels, predictions, masks, and
+verbatim human responses. Aggregate tables and checksums are in
+`results/metrics/`. Figures and seeded, category-stratified galleries are
+in `results/figures/`. Generated outputs and the raw export stay local and
+are ignored. Keep the original export, mapping, and locked progress as
+private evidence. After approval, use `reports/reproducibility/annotations/`
+for a compact finalized response CSV, minimal review-ID mapping, and
+integrity metadata referencing the original export and lock checksums.
+Review notes for personal information before publication and omit temporary
+progress and generated images from Git.
+
+These findings describe one reviewer's subjective judgments on a
+model-failure-selected sample. Probable mislabels are unconfirmed, and the
+sample cannot estimate MNIST-wide label-noise prevalence or establish an
+irreducible error rate. No inter-rater agreement can be inferred.

@@ -148,3 +148,76 @@ def test_stage_a_lock_detects_changes(packet):
 def test_invalid_stage_a_values(patch):
     with pytest.raises(ValueError):
         he.validate_response({**RESPONSE, **patch}, "a")
+
+@pytest.fixture
+def analysis_packet(packet):
+    directory, labels, masks, _, _, mapping = packet
+    ids = mapping["review_id"].tolist()
+    digits = mapping.set_index("review_id")["original_label"].to_dict()
+    state = {
+        "stage_a": {key: {**RESPONSE, "interpretation": str(digits[key]), "alternative": "",
+                          "notes": "line one\nline two, exactly"} for key in ids},
+        "stage_b": {key: {**CATEGORY, "category": he.CATEGORIES[i]} for i, key in enumerate(ids)},
+        "prior_exposure": "unsure",
+    }
+    state["stage_a"][ids[0]]["interpretation"] = "undecidable"
+    state["stage_a"][ids[1]]["interpretation"] = str((digits[ids[1]] + 1) % 10)
+    state["stage_a"][ids[1]]["alternative"] = str(digits[ids[1]])
+    predictions = pd.DataFrame({"sample_id": range(len(labels)), "y_true": labels})
+    for i, key in enumerate(("knn", "tree", "svm", "cnn")):
+        predictions[key] = (labels + (masks["models_wrong"] > i)) % 10
+    from src.error_analysis import error_masks
+    from src import hard_example_analysis as analysis
+    return analysis, directory, state, mapping, predictions, error_masks(predictions)
+
+
+def test_analysis_join_and_descriptive_counts(analysis_packet):
+    analysis, _, state, mapping, predictions, masks = analysis_packet
+    joined = analysis.join_annotations(state, mapping, predictions.iloc[::-1], masks.iloc[::-1])
+    assert joined["review_id"].tolist() == mapping["review_id"].tolist()
+    for row in joined.itertuples(index=False):
+        assert row.original_label == predictions.loc[row.sample_id, "y_true"]
+        assert row.stage_a_notes == state["stage_a"][row.review_id]["notes"]
+        assert row.stage_b_notes == state["stage_b"][row.review_id]["notes"]
+    tables, summary = analysis.describe_review(joined)
+    counts = tables["hard_example_category_counts"]
+    assert counts.groupby("group")["count"].sum().to_dict() == {"H3+": 4, "H4": 2, "Exactly three": 2}
+    assert counts.groupby("group")["percent"].sum().to_dict() == {"H3+": 100, "H4": 100, "Exactly three": 100}
+    assert tables["annotation_confidence_distribution"]["medium"].tolist() == [1, 1, 1, 1]
+    assert tables["annotation_category_by_digit"]["total"].sum() == 4
+    assert summary["agreement"] == dict(group="H3+", total=4, decidable=3, undecidable=1, agree=2,
+                                        disagree=1, percent_agree_all=50, percent_agree_decidable=200/3)
+    assert summary["alternative_digit_responses"] == 1
+    assert summary["agreement_by_category"][he.CATEGORIES[0]] == {
+        "agree": 0, "disagree": 0, "undecidable": 1,
+    }
+    altered = predictions.copy()
+    altered.loc[mapping["sample_id"].iloc[0], "y_true"] = 99
+    with pytest.raises(AssertionError):
+        analysis.join_annotations(state, mapping, altered, masks)
+    with pytest.raises(ValueError, match="missing"):
+        analysis.join_annotations(state, mapping, predictions.iloc[0:1], masks)
+
+
+def test_analysis_writes_complete_output_manifest(analysis_packet, monkeypatch):
+    analysis, directory, state, mapping, predictions, masks = analysis_packet
+    source = directory / "synthetic_evidence.json"
+    he.write_json(source, state)
+    digest = he.sha256_file(source)
+    locked_state = {**state, "stage_a_sha256": "synthetic", "stage_b_sha256": "synthetic"}
+    monkeypatch.setattr(analysis, "PROJECT_ROOT", directory)
+    monkeypatch.setattr(analysis, "load_evidence", lambda *_: (
+        locked_state, mapping, predictions, masks, np.zeros((len(predictions), 28, 28), dtype=np.uint8),
+        {"export": source},
+    ))
+    paths = analysis.run_analysis(source, {"paths": {"annotations": "annotations", "metrics": "metrics",
+                                                     "figures": "figures"}, "random_seed": 42})
+    metadata = json.loads((paths["metrics"] / "hard_example_analysis_metadata.json").read_text())
+    assert metadata["input_sha256"] == {"export": digest}
+    assert he.sha256_file(source) == digest
+    assert len(metadata["outputs"]) == 15
+    for name, checksum in metadata["outputs"].items():
+        assert he.sha256_file(directory / name) == checksum
+    with (paths["annotations"] / "reviewed_annotations.csv").open(newline="", encoding="utf-8") as file:
+        text = file.read()
+    assert "line one\nline two, exactly" in text

@@ -113,3 +113,19 @@ Thumbs.db
 /results/annotations/review_stage_*.html
 /results/annotations/hard_example_metadata.json
 /results/annotations/review_progress.json
+
+# Local Phase 07B human-review evidence and generated analysis
+/completed_annotations.json
+/results/annotations/reviewed_annotations.csv
+/results/metrics/hard_example_category_counts.csv
+/results/metrics/hard_example_category_comparison.csv
+/results/metrics/annotation_confidence_distribution.csv
+/results/metrics/human_label_agreement.csv
+/results/metrics/annotation_category_by_digit.csv
+/results/metrics/human_review_summary.json
+/results/metrics/hard_example_analysis_metadata.json
+/results/figures/annotation_distribution.png
+/results/figures/hard_example_category_comparison.png
+/results/figures/annotation_confidence_distribution.png
+/results/figures/annotation_category_by_digit.png
+/results/figures/annotated_hard_examples/

@@ -64,3 +64,4 @@ hard_examples:
   archive_sha256: 731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1
   overlap_metadata_sha256: 4d22583fd5db4564aa64f1e069ec7d34790b0a9c933f58ad25d383d5dede623c
   review_port: 8765
+  completed_annotations_sha256: 12c2a6d7a5e706f248011e5cb47651bea01614aa8d7d59bfd1823c5f467ffc28
